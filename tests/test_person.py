@@ -12,6 +12,7 @@ PERSON = fakeid("person-1")
 BOT = fakeid("bot-1")
 DEPARTMENT = fakeid("department-1")
 DAY_OFF = fakeid("day-off-1")
+CLOSURE = fakeid("closure-1")
 FIXTURE = "./tests/fixtures/v1.png"
 RESULT = {"id": "result"}
 
@@ -71,6 +72,10 @@ class PersonReadTestCase(unittest.TestCase):
             (
                 lambda: person.get_day_off(DAY_OFF),
                 f"data/day-offs/{DAY_OFF}",
+            ),
+            (
+                lambda: person.get_closure(CLOSURE),
+                f"data/closures/{CLOSURE}",
             ),
         ):
             with self.subTest(path), requests_mock.mock() as mock:
@@ -382,6 +387,45 @@ class PersonWriteTestCase(unittest.TestCase):
             self.assertEqual(gazu.person.update_day_off(day_off), RESULT)
             self.assertEqual(mock.last_request.json(), day_off)
 
+    def test_all_closures_are_sorted_by_start_date(self):
+        with requests_mock.mock() as mock:
+            mock_route(
+                mock,
+                "GET",
+                "data/closures",
+                text=[{"date": "2026-12-25"}, {"date": "2026-05-01"}],
+            )
+            self.assertEqual(
+                gazu.person.all_closures(),
+                [{"date": "2026-05-01"}, {"date": "2026-12-25"}],
+            )
+
+    def test_new_closure_sends_the_optional_fields_only_when_given(self):
+        for kwargs, body in (
+            ({}, {"date": "2026-12-25"}),
+            (
+                {"end_date": "2026-12-26", "description": "Christmas"},
+                {
+                    "date": "2026-12-25",
+                    "end_date": "2026-12-26",
+                    "description": "Christmas",
+                },
+            ),
+        ):
+            with self.subTest(kwargs), requests_mock.mock() as mock:
+                mock_route(mock, "POST", "data/closures", text=RESULT)
+                self.assertEqual(
+                    gazu.person.new_closure("2026-12-25", **kwargs), RESULT
+                )
+                self.assertEqual(mock.last_request.json(), body)
+
+    def test_update_closure(self):
+        closure = {"id": CLOSURE, "end_date": "2026-12-26"}
+        with requests_mock.mock() as mock:
+            mock_route(mock, "PUT", f"data/closures/{CLOSURE}", text=RESULT)
+            self.assertEqual(gazu.person.update_closure(closure), RESULT)
+            self.assertEqual(mock.last_request.json(), closure)
+
     def test_add_person_to_department(self):
         with requests_mock.mock() as mock:
             mock_route(
@@ -406,6 +450,10 @@ class PersonWriteTestCase(unittest.TestCase):
             (
                 lambda: person.remove_day_off(DAY_OFF),
                 f"data/day-offs/{DAY_OFF}",
+            ),
+            (
+                lambda: person.remove_closure({"id": CLOSURE}),
+                f"data/closures/{CLOSURE}",
             ),
             (
                 lambda: person.remove_person_from_department(

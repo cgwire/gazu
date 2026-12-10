@@ -121,6 +121,8 @@
  "/data/chat-messages/<instance_id>",
  "/data/chats",
  "/data/chats/<instance_id>",
+ "/data/closures",
+ "/data/closures/<instance_id>",
  "/data/comments",
  "/data/comments/<instance_id>",
  "/data/concept-folders/<concept_folder_id>",

@@ -811,6 +811,89 @@ def remove_day_off(day_off: str | dict, client: KitsuClient = default) -> str:
     return raw.delete(f"data/day-offs/{day_off['id']}", client=client)
 
 
+@cache
+def all_closures(client: KitsuClient = default) -> list[dict]:
+    """
+    Get the closures: the days off of everyone, such as the public
+    holidays or a summer closure.
+
+    Returns:
+        list: The closures, sorted by start date.
+    """
+    closures = raw.fetch_all("closures", client=client)
+    return sorted(closures, key=lambda closure: closure["date"])
+
+
+@cache
+def get_closure(closure_id: str, client: KitsuClient = default) -> dict:
+    """
+    Get a closure with its ID.
+
+    Args:
+        closure_id (str): The ID of the closure.
+
+    Returns:
+        dict: The closure with the given ID.
+    """
+    return raw.fetch_one("closures", closure_id, client=client)
+
+
+def new_closure(
+    date: str,
+    end_date: str | None = None,
+    description: str | None = None,
+    client: KitsuClient = default,
+) -> dict:
+    """
+    Create a closure: days off for everyone. Only an admin can create one.
+
+    Args:
+        date (str): The start date (ISO format, for example ``"2026-12-25"``).
+        end_date (str): The end date (ISO format). This date is part of the
+            closure. Without it, the closure lasts one day. A closure lasts
+            366 days at most.
+        description (str): The optional description.
+
+    Returns:
+        dict: The created closure.
+    """
+    data = {"date": date}
+    if end_date is not None:
+        data["end_date"] = end_date
+    if description is not None:
+        data["description"] = description
+    return raw.create("closures", data, client=client)
+
+
+def update_closure(closure: dict, client: KitsuClient = default) -> dict:
+    """
+    Update a closure. Only an admin can update one.
+
+    Args:
+        closure (dict): The closure dict to update. It must have the ``id``
+            key. You can change these fields: ``date``, ``end_date`` and
+            ``description``.
+
+    Returns:
+        dict: The updated closure.
+    """
+    return raw.put(f"data/closures/{closure['id']}", closure, client=client)
+
+
+def remove_closure(closure: str | dict, client: KitsuClient = default) -> str:
+    """
+    Remove a closure. Only an admin can remove one.
+
+    Args:
+        closure (dict / ID): The closure dict or ID.
+
+    Returns:
+        str: An empty response.
+    """
+    closure = normalize_model_parameter(closure)
+    return raw.delete(f"data/closures/{closure['id']}", client=client)
+
+
 def add_person_to_department(
     person: str | dict, department: str | dict, client: KitsuClient = default
 ) -> dict:
