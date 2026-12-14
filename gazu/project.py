@@ -342,6 +342,43 @@ def update_asset_type_workflow(
     )
 
 
+def update_task_type_task_statuses(
+    project: str | dict,
+    task_type: str | dict,
+    task_statuses: list[str | dict],
+    client: KitsuClient = default,
+) -> dict:
+    """
+    Set the task statuses available for a task type in the project. Zou then
+    refuses to change a task of this type to another status. A task keeps its
+    current status. The task type and the task statuses must be part of the
+    project settings. The task statuses of each task type are listed in the
+    `task_status_ids` field of the project `task_type_links`.
+
+    Args:
+        project (dict / ID): The project dict or id.
+        task_type (dict / ID): The task type dict or id.
+        task_statuses (list): The task status dicts or ids. An empty list
+            makes all the task statuses of the project available.
+
+    Returns:
+        dict: The project, without its relations. Call `get_project` to read
+            `task_type_links`.
+    """
+    project = normalize_model_parameter(project)
+    task_type = normalize_model_parameter(task_type)
+    task_status_ids = [
+        normalize_model_parameter(task_status)["id"]
+        for task_status in task_statuses
+    ]
+    return raw.put(
+        f"data/projects/{project['id']}/settings/task-types/"
+        f"{task_type['id']}/task-statuses",
+        {"task_status_ids": task_status_ids},
+        client=client,
+    )
+
+
 def add_task_type(
     project: str | dict,
     task_type: str | dict,

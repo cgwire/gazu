@@ -442,6 +442,40 @@ def update_project_template_asset_type_workflow(
     )
 
 
+def update_project_template_task_type_task_statuses(
+    project_template: str | dict,
+    task_type: str | dict,
+    task_statuses: list[str | dict],
+    client: KitsuClient = default,
+) -> dict:
+    """
+    Set the task statuses available for a task type in the template. The task
+    type and the task statuses must be attached to the template. A project
+    created from the template gets them.
+
+    Args:
+        project_template (dict / ID): The project template dict or id.
+        task_type (dict / ID): The task type dict or id.
+        task_statuses (list): The task status dicts or ids. An empty list
+            makes all the task statuses of the template available.
+
+    Returns:
+        dict: The task type id and its task status ids.
+    """
+    project_template = normalize_model_parameter(project_template)
+    task_type = normalize_model_parameter(task_type)
+    task_status_ids = [
+        normalize_model_parameter(task_status)["id"]
+        for task_status in task_statuses
+    ]
+    return raw.put(
+        f"data/project-templates/{project_template['id']}/task-types/"
+        f"{task_type['id']}/task-statuses",
+        {"task_status_ids": task_status_ids},
+        client=client,
+    )
+
+
 def remove_asset_type_from_project_template(
     project_template: str | dict,
     asset_type: str | dict,

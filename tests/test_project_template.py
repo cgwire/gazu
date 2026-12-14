@@ -313,5 +313,23 @@ class ProjectTemplateWorkflowTestCase(unittest.TestCase):
                 {"task_type_ids": [TASK_TYPE, fakeid("task-type-2")]},
             )
 
+    def test_update_task_type_task_statuses(self):
+        with requests_mock.mock() as mock:
+            path = f"{BASE}/task-types/{TASK_TYPE}/task-statuses"
+            mock_route(mock, "PUT", path, text=RESULT)
+            self.assertEqual(
+                templates.update_project_template_task_type_task_statuses(
+                    {"id": TEMPLATE},
+                    TASK_TYPE,
+                    [TASK_STATUS, {"id": fakeid("task-status-2")}],
+                ),
+                RESULT,
+            )
+            self.assertEqual(
+                mock.last_request.json(),
+                {"task_status_ids": [TASK_STATUS, fakeid("task-status-2")]},
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
