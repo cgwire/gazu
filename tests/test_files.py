@@ -593,15 +593,23 @@ class FilesWriteTestCase(unittest.TestCase):
             (
                 lambda: files.update_preview_annotations(
                     PREVIEW,
-                    additions=[{"x": 1}],
-                    updates=[{"id": "a"}],
-                    deletions=["b"],
+                    additions=[
+                        {"time": 0, "drawing": {"objects": [{"id": "a"}]}}
+                    ],
+                    updates=[
+                        {"time": 1, "drawing": {"objects": [{"id": "b"}]}}
+                    ],
+                    deletions=[{"time": 2, "objects": ["c"]}],
                 ),
                 f"actions/preview-files/{PREVIEW}/update-annotations",
                 {
-                    "additions": [{"x": 1}],
-                    "updates": [{"id": "a"}],
-                    "deletions": ["b"],
+                    "additions": [
+                        {"time": 0, "drawing": {"objects": [{"id": "a"}]}}
+                    ],
+                    "updates": [
+                        {"time": 1, "drawing": {"objects": [{"id": "b"}]}}
+                    ],
+                    "deletions": [{"time": 2, "objects": ["c"]}],
                 },
             ),
         ):

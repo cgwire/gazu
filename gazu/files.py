@@ -1847,27 +1847,29 @@ def update_preview_annotations(
     preview_file: str | dict,
     additions: list[dict] | None = None,
     updates: list[dict] | None = None,
-    deletions: list[str] | None = None,
+    deletions: list[dict] | None = None,
     client: KitsuClient = default,
 ) -> dict:
     """
     Update the annotations of a preview file.
 
-    Use this function to change the annotations of the preview. This function
-    has three parameters. ``additions`` gives the annotations to add.
-    ``updates`` gives the annotations to change. ``deletions`` gives the IDs
-    of the annotations to remove.
+    An annotation is the drawing of one frame. Each entry gives the ``time``
+    of its frame, in seconds. ``additions`` gives the drawing objects to add.
+    ``updates`` gives the drawing objects to replace. ``deletions`` gives the
+    IDs of the drawing objects to remove.
 
     Args:
         preview_file (str / dict): The preview file dict or ID.
-        additions (list[dict]): The annotations to add. Each annotation is a
-            dict with keys such as 'x', 'y' and 'type'.
-            Example: [{"x": 100, "y": 200, "type": "drawing"}]
-        updates (list[dict]): The annotations to update. Each annotation has
-            an 'id' key and the keys to update.
-            Example: [{"id": "uuid", "x": 150, "y": 250}]
-        deletions (list[str]): The annotation IDs to remove.
-            Example: ["a24a6ea4-ce75-4665-a070-57453082c25"]
+        additions (list[dict]): The drawing objects to add, for each time.
+            Example: [{"time": 1.5, "drawing": {"objects": [{"id": "uuid",
+            "type": "path"}]}}]
+        updates (list[dict]): The drawing objects to replace, for each time.
+            Zou finds an object by its ID and replaces all of it.
+            Example: [{"time": 1.5, "drawing": {"objects": [{"id": "uuid",
+            "type": "path"}]}}]
+        deletions (list[dict]): The IDs of the drawing objects to remove, for
+            each time.
+            Example: [{"time": 1.5, "objects": ["uuid"]}]
 
     Returns:
         dict: The updated preview file with its updated annotations.
