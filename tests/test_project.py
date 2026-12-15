@@ -412,6 +412,22 @@ class AssetTypeWorkflowTestCase(unittest.TestCase):
             )
 
 
+class TaskTypeTaskStatusesTestCase(unittest.TestCase):
+    def test_update_task_type_task_statuses(self):
+        with requests_mock.mock() as mock:
+            path = f"{BASE}/settings/task-types/{TASK_TYPE}/task-statuses"
+            mock_route(mock, "PUT", path, text={"id": PROJECT})
+            gazu.project.update_task_type_task_statuses(
+                PROJECT,
+                {"id": TASK_TYPE},
+                [TASK_STATUS, {"id": fakeid("task-status-2")}],
+            )
+            self.assertEqual(
+                mock.last_request.json(),
+                {"task_status_ids": [TASK_STATUS, fakeid("task-status-2")]},
+            )
+
+
 class MetadataDescriptorTestCase(unittest.TestCase):
     def test_add_metadata_descriptor_sends_the_fields(self):
         with requests_mock.mock() as mock:
