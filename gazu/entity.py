@@ -202,10 +202,12 @@ def remove_entities(
 
     The entities can be assets, shots, edits and concepts.
 
-    If ``force`` is False, the first call sets an entity with tasks to
-    canceled. The second call removes the entity. The API always removes
-    concepts. If ``force`` is True, the API removes each entity and its tasks
-    immediately.
+    If tasks are linked to an entity, the API sets the entity to canceled, or
+    keeps it canceled, and does not remove it. To remove the entities and
+    their tasks, set ``force`` to True.
+
+    Up to Zou 1.2.1, the API also removed the canceled entities and all the
+    concepts, with their tasks, when ``force`` was False.
 
     Only the creator of an entity or a project manager can remove it.
 
